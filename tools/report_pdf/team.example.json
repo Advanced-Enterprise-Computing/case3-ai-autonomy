@@ -1,0 +1,26 @@
+{
+  "title": "Case 3: AI Autonomy",
+  "subtitle": "Levels of Automation and Process Patterns for Autonomous Systems",
+  "members": [
+    [
+      "Mohamed Gomaa",
+      "000000",
+      "mohamed.gomaa@tu-dortmund.de"
+    ],
+    [
+      "Ahmed Farag",
+      "000000",
+      "ahmed.farag@tu-dortmund.de"
+    ],
+    [
+      "Ahmed Abdelrazek",
+      "000000",
+      "ahmed.abdelrazek@tu-dortmund.de"
+    ]
+  ],
+  "course": "Advanced Enterprise Computing: Management of AI",
+  "term": "WS 26/27",
+  "lecturer": "Prof. Dr. Christian Janiesch",
+  "instructor": "Seyyid Ahmed Ciftci",
+  "repo": "https://github.com/Advanced-Enterprise-Computing/case3-ai-autonomy"
+}
