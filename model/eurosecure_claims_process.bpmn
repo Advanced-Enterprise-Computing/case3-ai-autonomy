@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Definitions_Overview" targetNamespace="https://github.com/Advanced-Enterprise-Computing/case3-ai-autonomy">
+  <bpmn:collaboration id="Collab_Overview">
+    <bpmn:participant id="Claimant" name="Claimant"/>
+    <bpmn:participant id="System" name="EuroSecure claims system (rules engine and AI services)" processRef="Process_System"/>
+    <bpmn:participant id="Staff" name="EuroSecure claims staff" processRef="Process_Staff"/>
+    <bpmn:messageFlow id="Msg_21" name="online" sourceRef="Claimant" targetRef="M_start"/>
+    <bpmn:messageFlow id="Msg_22" name="phone call" sourceRef="Claimant" targetRef="H_phone"/>
+    <bpmn:messageFlow id="Msg_23" name="recorded
+claim" sourceRef="H_phone" targetRef="M_start"/>
+    <bpmn:messageFlow id="Msg_24" name="critical case / completed" sourceRef="M_capture" targetRef="H_deleg"/>
+    <bpmn:messageFlow id="Msg_25" sourceRef="H_deleg" targetRef="M_capture"/>
+    <bpmn:messageFlow id="Msg_26" name="suspicious case / result" sourceRef="M_assess" targetRef="H_fraud"/>
+    <bpmn:messageFlow id="Msg_27" sourceRef="H_fraud" targetRef="M_assess"/>
+    <bpmn:messageFlow id="Msg_28" name="candidate / decision" sourceRef="M_medium" targetRef="H_review"/>
+    <bpmn:messageFlow id="Msg_29" sourceRef="H_review" targetRef="M_medium"/>
+    <bpmn:messageFlow id="Msg_30" name="synchronize" sourceRef="M_complex" targetRef="H_codev"/>
+    <bpmn:messageFlow id="Msg_31" sourceRef="H_codev" targetRef="M_complex"/>
+    <bpmn:messageFlow id="Msg_32" name="decision to approve" sourceRef="M_large" targetRef="H_first"/>
+    <bpmn:messageFlow id="Msg_33" name="approvals" sourceRef="H_end" targetRef="M_large"/>
+    <bpmn:messageFlow id="Msg_34" name="every settlement / intervention" sourceRef="System" targetRef="H_monitor"/>
+    <bpmn:messageFlow id="Msg_35" sourceRef="H_monitor" targetRef="System"/>
+    <bpmn:messageFlow id="Msg_36" name="decision, payment" sourceRef="M_end" targetRef="Claimant"/>
+    <bpmn:messageFlow id="Msg_37" name="explanation asked / given" sourceRef="Claimant" targetRef="H_explain"/>
+    <bpmn:messageFlow id="Msg_38" sourceRef="H_explain" targetRef="Claimant"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_System" isExecutable="false">
+    <bpmn:startEvent id="M_start" name="Claim
+reported"><bpmn:outgoing>Flow_1</bpmn:outgoing><bpmn:messageEventDefinition id="Def_M_start"/></bpmn:startEvent>
+    <bpmn:subProcess id="M_capture" name="Capture and structure claim
+[L4]"><bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing></bpmn:subProcess>
+    <bpmn:subProcess id="M_assess" name="Assess claim
+[L2a, L4]"><bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing></bpmn:subProcess>
+    <bpmn:exclusiveGateway id="M_gw" name="Case class?"><bpmn:incoming>Flow_3</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing><bpmn:outgoing>Flow_5</bpmn:outgoing><bpmn:outgoing>Flow_6</bpmn:outgoing><bpmn:outgoing>Flow_7</bpmn:outgoing><bpmn:outgoing>Flow_8</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:subProcess id="M_simple" name="Settle simple claim automatically
+[L2c]"><bpmn:incoming>Flow_4</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing></bpmn:subProcess>
+    <bpmn:subProcess id="M_medium" name="Prepare recommendation
+[L7a]"><bpmn:incoming>Flow_5</bpmn:incoming><bpmn:outgoing>Flow_11</bpmn:outgoing></bpmn:subProcess>
+    <bpmn:subProcess id="M_complex" name="Co-develop settlement
+[L8]"><bpmn:incoming>Flow_6</bpmn:incoming><bpmn:outgoing>Flow_9</bpmn:outgoing></bpmn:subProcess>
+    <bpmn:subProcess id="M_large" name="Prepare decision for approval
+[L6]"><bpmn:incoming>Flow_7</bpmn:incoming><bpmn:incoming>Flow_9</bpmn:incoming><bpmn:outgoing>Flow_12</bpmn:outgoing></bpmn:subProcess>
+    <bpmn:exclusiveGateway id="M_merge"><bpmn:incoming>Flow_8</bpmn:incoming><bpmn:incoming>Flow_10</bpmn:incoming><bpmn:incoming>Flow_11</bpmn:incoming><bpmn:incoming>Flow_12</bpmn:incoming><bpmn:outgoing>Flow_13</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:subProcess id="M_exec" name="Pay or reject, inform and close
+[L9b]"><bpmn:incoming>Flow_13</bpmn:incoming><bpmn:outgoing>Flow_14</bpmn:outgoing></bpmn:subProcess>
+    <bpmn:endEvent id="M_end" name="Claim closed"><bpmn:incoming>Flow_14</bpmn:incoming><bpmn:messageEventDefinition id="Def_M_end"/></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="M_start" targetRef="M_capture"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="M_capture" targetRef="M_assess"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="M_assess" targetRef="M_gw"/>
+    <bpmn:sequenceFlow id="Flow_4" name="simple" sourceRef="M_gw" targetRef="M_simple"/>
+    <bpmn:sequenceFlow id="Flow_5" name="medium" sourceRef="M_gw" targetRef="M_medium"/>
+    <bpmn:sequenceFlow id="Flow_6" name="complex or sensitive" sourceRef="M_gw" targetRef="M_complex"/>
+    <bpmn:sequenceFlow id="Flow_7" name="above €10,000" sourceRef="M_gw" targetRef="M_large"/>
+    <bpmn:sequenceFlow id="Flow_8" name="fraud confirmed" sourceRef="M_gw" targetRef="M_merge"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="M_complex" targetRef="M_large"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="M_simple" targetRef="M_merge"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="M_medium" targetRef="M_merge"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="M_large" targetRef="M_merge"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="M_merge" targetRef="M_exec"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="M_exec" targetRef="M_end"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Staff" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Staff">
+      <bpmn:lane id="Lane_SC" name="Service center agent">
+        <bpmn:flowNodeRef>H_phone</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_CH" name="Claims handler">
+        <bpmn:flowNodeRef>H_deleg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_codev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_first</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_explain</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_SR" name="Senior claims handler">
+        <bpmn:flowNodeRef>H_second</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_g50</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_CO" name="Compliance officer">
+        <bpmn:flowNodeRef>H_comp</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_FI" name="Fraud investigator">
+        <bpmn:flowNodeRef>H_fraud</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_QM" name="Claims quality manager">
+        <bpmn:flowNodeRef>H_monitor</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:userTask id="H_phone" name="Record phone claim
+[L11]"></bpmn:userTask>
+    <bpmn:userTask id="H_deleg" name="Complete delegated case
+[L4]"></bpmn:userTask>
+    <bpmn:userTask id="H_review" name="Accept or refuse recommendation
+[L7a]"></bpmn:userTask>
+    <bpmn:userTask id="H_codev" name="Co-develop settlement
+[L8]"></bpmn:userTask>
+    <bpmn:userTask id="H_first" name="Give first approval
+[L6]"><bpmn:outgoing>Flow_15</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="H_second" name="Give second approval
+[L6]"><bpmn:incoming>Flow_15</bpmn:incoming><bpmn:outgoing>Flow_16</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="H_g50" name="≥ €50,000?"><bpmn:incoming>Flow_16</bpmn:incoming><bpmn:outgoing>Flow_17</bpmn:outgoing><bpmn:outgoing>Flow_18</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="H_comp" name="Approve as compliance unit
+[L6]"><bpmn:incoming>Flow_17</bpmn:incoming><bpmn:outgoing>Flow_19</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="H_join"><bpmn:incoming>Flow_18</bpmn:incoming><bpmn:incoming>Flow_19</bpmn:incoming><bpmn:outgoing>Flow_20</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="H_end" name="Approvals given"><bpmn:incoming>Flow_20</bpmn:incoming><bpmn:messageEventDefinition id="Def_H_end"/></bpmn:endEvent>
+    <bpmn:subProcess id="H_fraud" name="Investigate suspected fraud
+[L4]"></bpmn:subProcess>
+    <bpmn:userTask id="H_monitor" name="Monitor automatic settlements
+[L3]"></bpmn:userTask>
+    <bpmn:userTask id="H_explain" name="Explain the case to the claimant
+[L12]"></bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="H_first" targetRef="H_second"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="H_second" targetRef="H_g50"/>
+    <bpmn:sequenceFlow id="Flow_17" name="yes" sourceRef="H_g50" targetRef="H_comp"/>
+    <bpmn:sequenceFlow id="Flow_18" name="no" sourceRef="H_g50" targetRef="H_join"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="H_comp" targetRef="H_join"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="H_join" targetRef="H_end"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Overview"><bpmndi:BPMNPlane id="Plane_Overview" bpmnElement="Collab_Overview">
+    <bpmndi:BPMNShape id="Claimant_di" bpmnElement="Claimant" isHorizontal="true"><dc:Bounds x="0" y="0" width="1520" height="60"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="System_di" bpmnElement="System" isHorizontal="true"><dc:Bounds x="0" y="95" width="1520" height="410"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Staff_di" bpmnElement="Staff" isHorizontal="true"><dc:Bounds x="0" y="545" width="1520" height="680"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_SC_di" bpmnElement="Lane_SC" isHorizontal="true"><dc:Bounds x="30" y="545" width="1490" height="110"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_CH_di" bpmnElement="Lane_CH" isHorizontal="true"><dc:Bounds x="30" y="655" width="1490" height="120"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_SR_di" bpmnElement="Lane_SR" isHorizontal="true"><dc:Bounds x="30" y="775" width="1490" height="110"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_CO_di" bpmnElement="Lane_CO" isHorizontal="true"><dc:Bounds x="30" y="885" width="1490" height="110"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_FI_di" bpmnElement="Lane_FI" isHorizontal="true"><dc:Bounds x="30" y="995" width="1490" height="120"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_QM_di" bpmnElement="Lane_QM" isHorizontal="true"><dc:Bounds x="30" y="1115" width="1490" height="110"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_start_di" bpmnElement="M_start"><dc:Bounds x="82" y="152" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="38" y="124" width="44" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_capture_di" bpmnElement="M_capture" isExpanded="false" color:background-color="#fde3c4"><dc:Bounds x="155" y="120" width="130" height="100"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_assess_di" bpmnElement="M_assess" isExpanded="false" color:background-color="#fde3c4"><dc:Bounds x="315" y="120" width="130" height="100"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_gw_di" bpmnElement="M_gw"><dc:Bounds x="475" y="145" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="455" y="128" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_simple_di" bpmnElement="M_simple" isExpanded="false" color:background-color="#d9e8f7"><dc:Bounds x="575" y="120" width="130" height="100"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_medium_di" bpmnElement="M_medium" isExpanded="false" color:background-color="#e3f0cf"><dc:Bounds x="575" y="230" width="130" height="100"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_complex_di" bpmnElement="M_complex" isExpanded="false" color:background-color="#eadcf6"><dc:Bounds x="725" y="340" width="130" height="100"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_large_di" bpmnElement="M_large" isExpanded="false" color:background-color="#e3f0cf"><dc:Bounds x="895" y="340" width="130" height="100"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_merge_di" bpmnElement="M_merge"><dc:Bounds x="1095" y="145" width="50" height="50"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_exec_di" bpmnElement="M_exec" isExpanded="false" color:background-color="#e9e9e9"><dc:Bounds x="1185" y="120" width="130" height="100"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="M_end_di" bpmnElement="M_end"><dc:Bounds x="1362" y="152" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_phone_di" bpmnElement="H_phone" color:background-color="#e9e9e9"><dc:Bounds x="65" y="555" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_deleg_di" bpmnElement="H_deleg" color:background-color="#fde3c4"><dc:Bounds x="160" y="670" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_review_di" bpmnElement="H_review" color:background-color="#e3f0cf"><dc:Bounds x="580" y="670" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_codev_di" bpmnElement="H_codev" color:background-color="#eadcf6"><dc:Bounds x="730" y="670" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_first_di" bpmnElement="H_first" color:background-color="#e3f0cf"><dc:Bounds x="900" y="670" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_second_di" bpmnElement="H_second" color:background-color="#e3f0cf"><dc:Bounds x="900" y="785" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_g50_di" bpmnElement="H_g50"><dc:Bounds x="1065" y="805" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1060" y="790" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_comp_di" bpmnElement="H_comp" color:background-color="#e3f0cf"><dc:Bounds x="1030" y="895" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_join_di" bpmnElement="H_join"><dc:Bounds x="1175" y="805" width="50" height="50"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_end_di" bpmnElement="H_end"><dc:Bounds x="1262" y="812" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_fraud_di" bpmnElement="H_fraud" isExpanded="false" color:background-color="#fde3c4"><dc:Bounds x="315" y="1005" width="130" height="100"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_monitor_di" bpmnElement="H_monitor" color:background-color="#fde3c4"><dc:Bounds x="480" y="1125" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="H_explain_di" bpmnElement="H_explain" color:background-color="#e9e9e9"><dc:Bounds x="1370" y="670" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="118" y="170"/><di:waypoint x="155" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="285" y="170"/><di:waypoint x="315" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="445" y="170"/><di:waypoint x="475" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="525" y="170"/><di:waypoint x="575" y="170"/><bpmndi:BPMNLabel><dc:Bounds x="530" y="150" width="40" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="500" y="195"/><di:waypoint x="500" y="280"/><di:waypoint x="575" y="280"/><bpmndi:BPMNLabel><dc:Bounds x="510" y="261" width="50" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="500" y="195"/><di:waypoint x="500" y="390"/><di:waypoint x="725" y="390"/><bpmndi:BPMNLabel><dc:Bounds x="510" y="371" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="500" y="195"/><di:waypoint x="500" y="475"/><di:waypoint x="940" y="475"/><di:waypoint x="940" y="440"/><bpmndi:BPMNLabel><dc:Bounds x="510" y="456" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="500" y="145"/><di:waypoint x="500" y="107"/><di:waypoint x="1120" y="107"/><di:waypoint x="1120" y="145"/><bpmndi:BPMNLabel><dc:Bounds x="760" y="90" width="100" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="855" y="390"/><di:waypoint x="895" y="390"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="705" y="170"/><di:waypoint x="1095" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="705" y="280"/><di:waypoint x="1120" y="280"/><di:waypoint x="1120" y="195"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1025" y="390"/><di:waypoint x="1120" y="390"/><di:waypoint x="1120" y="195"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1145" y="170"/><di:waypoint x="1185" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1315" y="170"/><di:waypoint x="1362" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="960" y="760"/><di:waypoint x="960" y="785"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="1020" y="830"/><di:waypoint x="1065" y="830"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="1090" y="855"/><di:waypoint x="1090" y="895"/><bpmndi:BPMNLabel><dc:Bounds x="1096" y="863" width="24" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18"><di:waypoint x="1115" y="830"/><di:waypoint x="1175" y="830"/><bpmndi:BPMNLabel><dc:Bounds x="1130" y="813" width="20" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19"><di:waypoint x="1150" y="940"/><di:waypoint x="1200" y="940"/><di:waypoint x="1200" y="855"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20"><di:waypoint x="1225" y="830"/><di:waypoint x="1262" y="830"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_21_di" bpmnElement="Msg_21"><di:waypoint x="100" y="60"/><di:waypoint x="100" y="152"/><bpmndi:BPMNLabel><dc:Bounds x="58" y="68" width="36" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_22_di" bpmnElement="Msg_22"><di:waypoint x="140" y="60"/><di:waypoint x="140" y="555"/><bpmndi:BPMNLabel><dc:Bounds x="146" y="68" width="62" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_23_di" bpmnElement="Msg_23"><di:waypoint x="100" y="555"/><di:waypoint x="100" y="188"/><bpmndi:BPMNLabel><dc:Bounds x="40" y="400" width="50" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_24_di" bpmnElement="Msg_24"><di:waypoint x="210" y="220"/><di:waypoint x="210" y="670"/><bpmndi:BPMNLabel><dc:Bounds x="237" y="513" width="150" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_25_di" bpmnElement="Msg_25"><di:waypoint x="230" y="670"/><di:waypoint x="230" y="220"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_26_di" bpmnElement="Msg_26"><di:waypoint x="370" y="220"/><di:waypoint x="370" y="1005"/><bpmndi:BPMNLabel><dc:Bounds x="397" y="952" width="140" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_27_di" bpmnElement="Msg_27"><di:waypoint x="390" y="1005"/><di:waypoint x="390" y="220"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_28_di" bpmnElement="Msg_28"><di:waypoint x="630" y="330"/><di:waypoint x="630" y="670"/><bpmndi:BPMNLabel><dc:Bounds x="657" y="513" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_29_di" bpmnElement="Msg_29"><di:waypoint x="650" y="670"/><di:waypoint x="650" y="330"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_30_di" bpmnElement="Msg_30"><di:waypoint x="780" y="440"/><di:waypoint x="780" y="670"/><bpmndi:BPMNLabel><dc:Bounds x="807" y="513" width="70" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_31_di" bpmnElement="Msg_31"><di:waypoint x="800" y="670"/><di:waypoint x="800" y="440"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_32_di" bpmnElement="Msg_32"><di:waypoint x="960" y="440"/><di:waypoint x="960" y="670"/><bpmndi:BPMNLabel><dc:Bounds x="967" y="610" width="110" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_33_di" bpmnElement="Msg_33"><di:waypoint x="1280" y="812"/><di:waypoint x="1280" y="458"/><di:waypoint x="980" y="458"/><di:waypoint x="980" y="440"/><bpmndi:BPMNLabel><dc:Bounds x="1286" y="610" width="60" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_34_di" bpmnElement="Msg_34"><di:waypoint x="525" y="505"/><di:waypoint x="525" y="1125"/><bpmndi:BPMNLabel><dc:Bounds x="562" y="1072" width="180" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_35_di" bpmnElement="Msg_35"><di:waypoint x="555" y="1125"/><di:waypoint x="555" y="505"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_36_di" bpmnElement="Msg_36"><di:waypoint x="1380" y="152"/><di:waypoint x="1380" y="60"/><bpmndi:BPMNLabel><dc:Bounds x="1282" y="68" width="94" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_37_di" bpmnElement="Msg_37"><di:waypoint x="1415" y="60"/><di:waypoint x="1415" y="670"/><bpmndi:BPMNLabel><dc:Bounds x="1452" y="505" width="64" height="42"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_38_di" bpmnElement="Msg_38"><di:waypoint x="1445" y="670"/><di:waypoint x="1445" y="60"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

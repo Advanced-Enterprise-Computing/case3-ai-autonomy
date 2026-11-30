@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Definitions_Assess" targetNamespace="https://github.com/Advanced-Enterprise-Computing/case3-ai-autonomy">
+  <bpmn:collaboration id="Collab_Assess">
+    <bpmn:participant id="System" name="EuroSecure claims system (rules engine and AI services)" processRef="Process_System"/>
+    <bpmn:participant id="Staff" name="EuroSecure claims staff (claims handler, fraud investigator)"/>
+    <bpmn:messageFlow id="Msg_13" name="notification" sourceRef="a_notify" targetRef="Staff"/>
+    <bpmn:messageFlow id="Msg_14" name="suspicious case" sourceRef="a_deleg" targetRef="Staff"/>
+    <bpmn:messageFlow id="Msg_15" name="investigation result" sourceRef="Staff" targetRef="a_recv"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_System" isExecutable="false">
+    <bpmn:subProcess id="SP_assess" name="Assess claim">
+      <bpmn:startEvent id="a_start"><bpmn:outgoing>Flow_1</bpmn:outgoing></bpmn:startEvent>
+      <bpmn:serviceTask id="a_cls" name="Classify damage category (AI)
+[L2a]"><bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:serviceTask id="a_est" name="Estimate amount and complexity (AI)
+[L2a]"><bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:boundaryEvent id="a_esc" name="low confidence" attachedToRef="a_est" cancelActivity="false"><bpmn:outgoing>Flow_11</bpmn:outgoing><bpmn:escalationEventDefinition id="Def_a_esc"/></bpmn:boundaryEvent>
+      <bpmn:sendTask id="a_notify" name="Notify claims handler
+[L2a]"><bpmn:incoming>Flow_11</bpmn:incoming><bpmn:outgoing>Flow_12</bpmn:outgoing></bpmn:sendTask>
+      <bpmn:endEvent id="a_endn" name="Handler informed"><bpmn:incoming>Flow_12</bpmn:incoming></bpmn:endEvent>
+      <bpmn:serviceTask id="a_fraud" name="Score fraud and anomaly risk (AI)
+[L4]"><bpmn:incoming>Flow_3</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="a_g1" name="Fraud risk high?"><bpmn:incoming>Flow_4</bpmn:incoming><bpmn:outgoing>Flow_5</bpmn:outgoing><bpmn:outgoing>Flow_6</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:sendTask id="a_deleg" name="Delegate case to fraud investigator
+[L4]"><bpmn:incoming>Flow_6</bpmn:incoming><bpmn:outgoing>Flow_7</bpmn:outgoing></bpmn:sendTask>
+      <bpmn:receiveTask id="a_recv" name="Receive investigation result
+[L4]"><bpmn:incoming>Flow_7</bpmn:incoming><bpmn:outgoing>Flow_8</bpmn:outgoing></bpmn:receiveTask>
+      <bpmn:exclusiveGateway id="a_g2"><bpmn:incoming>Flow_5</bpmn:incoming><bpmn:incoming>Flow_8</bpmn:incoming><bpmn:outgoing>Flow_9</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:businessRuleTask id="a_class" name="Determine case class
+[L1]"><bpmn:incoming>Flow_9</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing></bpmn:businessRuleTask>
+      <bpmn:endEvent id="a_end" name="Claim assessed"><bpmn:incoming>Flow_10</bpmn:incoming></bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_1" sourceRef="a_start" targetRef="a_cls"/>
+      <bpmn:sequenceFlow id="Flow_2" sourceRef="a_cls" targetRef="a_est"/>
+      <bpmn:sequenceFlow id="Flow_3" sourceRef="a_est" targetRef="a_fraud"/>
+      <bpmn:sequenceFlow id="Flow_4" sourceRef="a_fraud" targetRef="a_g1"/>
+      <bpmn:sequenceFlow id="Flow_5" name="no" sourceRef="a_g1" targetRef="a_g2"/>
+      <bpmn:sequenceFlow id="Flow_6" name="yes" sourceRef="a_g1" targetRef="a_deleg"/>
+      <bpmn:sequenceFlow id="Flow_7" sourceRef="a_deleg" targetRef="a_recv"/>
+      <bpmn:sequenceFlow id="Flow_8" sourceRef="a_recv" targetRef="a_g2"/>
+      <bpmn:sequenceFlow id="Flow_9" sourceRef="a_g2" targetRef="a_class"/>
+      <bpmn:sequenceFlow id="Flow_10" sourceRef="a_class" targetRef="a_end"/>
+      <bpmn:sequenceFlow id="Flow_11" sourceRef="a_esc" targetRef="a_notify"/>
+      <bpmn:sequenceFlow id="Flow_12" sourceRef="a_notify" targetRef="a_endn"/>
+    </bpmn:subProcess>
+    <bpmn:textAnnotation id="Ann_a_class_0"><bpmn:text>Rules use amount, clear facts, claims history, critical facts and the fraud result</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Ann_a_class_0" sourceRef="a_class" targetRef="Ann_a_class_0"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Assess"><bpmndi:BPMNPlane id="Plane_Assess" bpmnElement="Collab_Assess">
+    <bpmndi:BPMNShape id="System_di" bpmnElement="System" isHorizontal="true"><dc:Bounds x="0" y="0" width="1250" height="370"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Staff_di" bpmnElement="Staff" isHorizontal="true"><dc:Bounds x="0" y="410" width="1250" height="60"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="SP_assess_di" bpmnElement="SP_assess" isExpanded="true"><dc:Bounds x="65" y="25" width="1150" height="320"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_start_di" bpmnElement="a_start"><dc:Bounds x="87" y="117" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_cls_di" bpmnElement="a_cls" color:background-color="#d9e8f7"><dc:Bounds x="150" y="90" width="130" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_est_di" bpmnElement="a_est" color:background-color="#d9e8f7"><dc:Bounds x="310" y="90" width="130" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_esc_di" bpmnElement="a_esc"><dc:Bounds x="387" y="162" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="412" y="196" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_notify_di" bpmnElement="a_notify" color:background-color="#d9e8f7"><dc:Bounds x="445" y="225" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_endn_di" bpmnElement="a_endn"><dc:Bounds x="607" y="252" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_fraud_di" bpmnElement="a_fraud" color:background-color="#fde3c4"><dc:Bounds x="470" y="90" width="130" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_g1_di" bpmnElement="a_g1"><dc:Bounds x="645" y="110" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="628" y="96" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_deleg_di" bpmnElement="a_deleg" color:background-color="#fde3c4"><dc:Bounds x="730" y="225" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_recv_di" bpmnElement="a_recv" color:background-color="#fde3c4"><dc:Bounds x="880" y="225" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_g2_di" bpmnElement="a_g2"><dc:Bounds x="915" y="110" width="50" height="50"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_class_di" bpmnElement="a_class" color:background-color="#d9e8f7"><dc:Bounds x="1000" y="90" width="120" height="90"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="a_end_di" bpmnElement="a_end"><dc:Bounds x="1157" y="117" width="36" height="36"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Ann_a_class_0_di" bpmnElement="Ann_a_class_0"><dc:Bounds x="1012" y="222" width="196" height="62"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="123" y="135"/><di:waypoint x="150" y="135"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="280" y="135"/><di:waypoint x="310" y="135"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="440" y="135"/><di:waypoint x="470" y="135"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="600" y="135"/><di:waypoint x="645" y="135"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="695" y="135"/><di:waypoint x="915" y="135"/><bpmndi:BPMNLabel><dc:Bounds x="780" y="117" width="20" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="670" y="160"/><di:waypoint x="670" y="270"/><di:waypoint x="730" y="270"/><bpmndi:BPMNLabel><dc:Bounds x="676" y="232" width="24" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="850" y="270"/><di:waypoint x="880" y="270"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="940" y="225"/><di:waypoint x="940" y="160"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="965" y="135"/><di:waypoint x="1000" y="135"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1120" y="135"/><di:waypoint x="1157" y="135"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="405" y="198"/><di:waypoint x="405" y="270"/><di:waypoint x="445" y="270"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="565" y="270"/><di:waypoint x="607" y="270"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_13_di" bpmnElement="Msg_13"><di:waypoint x="505" y="315"/><di:waypoint x="505" y="410"/><bpmndi:BPMNLabel><dc:Bounds x="512" y="372" width="70" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_14_di" bpmnElement="Msg_14"><di:waypoint x="780" y="315"/><di:waypoint x="780" y="410"/><bpmndi:BPMNLabel><dc:Bounds x="684" y="372" width="90" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Msg_15_di" bpmnElement="Msg_15"><di:waypoint x="940" y="410"/><di:waypoint x="940" y="315"/><bpmndi:BPMNLabel><dc:Bounds x="947" y="372" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Assoc_Ann_a_class_0_di" bpmnElement="Assoc_Ann_a_class_0"><di:waypoint x="1016" y="180"/><di:waypoint x="1012" y="253"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>
