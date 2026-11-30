@@ -1,0 +1,17 @@
+# Python environment and caches
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Names, matriculation numbers and emails for the report's front page (kept private)
+team.json
+
+# The report PDF is built locally and uploaded, never committed
+*.pdf
+
+# Course material stays outside the repo
+Material/
+
+# OS files
+.DS_Store
+Thumbs.db
