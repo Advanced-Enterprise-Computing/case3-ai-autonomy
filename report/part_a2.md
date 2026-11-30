@@ -1,0 +1,39 @@
+## A1e – Human-in-the-Loop: Pre-screening job applications
+
+**Scenario.** A large company receives thousands of applications for its trainee programme and wants a fast and fair shortlist for interviews. An AI screening system ranks the applications and proposes "invite" or "reject" for each, with its main reasons. A recruiter authorizes every proposal, and hiring managers then run the interviews.
+
+**Interaction pattern.** The machine starts: it scores each application and proposes a decision. Before anything reaches an applicant (ex-ante), a recruiter reviews the proposal and its reasons and approves, changes or rejects it. Only then is it carried out, as in levels 6 and 7a of Janiesch and Ciftci (2026). Afterwards, HR checks selection rates by group with the Disparate Impact from our Case 2 audit.
+
+**Why this level.** Technically, the machine only recommends: no rejection goes out automatically, and its reasons make a real review possible. For governance, the AI Act lists AI systems "intended to be used for the recruitment or selection of natural persons, in particular … to analyse and filter job applications" as high-risk (Annex III 4(a) AI Act), and Art. 14(4) AI Act requires that their human overseers can monitor them, stay aware of automation bias, interpret the output and override it. Applicants also have the right not to be subject to a decision based solely on automated processing that significantly affects them (Art. 22(1) GDPR). The risks are discrimination, legal exposure and reputational damage; our Case 2 audit showed how a hiring model learns bias from past decisions. The AI saves reading time, while the recruiter, and so the company, answers for every decision. As people tend to over-trust automated advice, recruiters need time and the reasons, or their approval becomes a rubber stamp (Parasuraman & Manzey, 2010).
+
+**Why not a neighboring level.** Under Human-on-the-Loop, rejections would go out automatically unless a recruiter vetoed them in time. Most applicants would then get a solely automated decision, against Art. 22 GDPR, and under time pressure recruiters would let most proposals pass.
+
+## A1f – Human-on-the-Loop: Algorithmic trading with a kill switch
+
+**Scenario.** An investment firm trades shares on European exchanges with an algorithm, for example to execute large client orders; the goal is speed and good prices within risk limits. The trading algorithm decides and sends orders by itself, many per second, while the trader in charge of the algorithm and an independent risk control function watch it in real time. Compliance reviews the trading afterwards.
+
+**Interaction pattern.** The machine starts and carries out every decision. Pre-trade limits are set beforehand (Art. 15 RTS 6), but while the algorithm runs, the humans' role is the veto. During trading (ex-durante), they watch dashboards and alerts and, when something looks wrong, pause the strategy or use the "kill functionality", which cancels all unexecuted orders at once. This is level 5a of Janiesch and Ciftci (2026): "M performs decision-making and corresponding actions until H vetoes against them".
+
+**Why this level.** Technically, the machine executes at machine speed, and the humans can stop it at any moment. EU rules demand exactly this control: a firm must be able to "cancel immediately, as an emergency measure, any or all of its unexecuted orders" (Art. 12(1) RTS 6), and the trader in charge and the risk management function must monitor the trading in real time and act where necessary (Art. 16(2)–(3) RTS 6). The risk explains the constant watch: Knight Capital lost more than $460 million in the first 45 minutes after the market opened on 1 August 2012, and the SEC found its safeguards inadequate (U.S. Securities and Exchange Commission, 2013). Yet the goal is speed and profit, which approving each order would destroy. Responsibility stays clear, as the firm must be able to identify the algorithm and the trader responsible for each order (Art. 12(3) RTS 6).
+
+**Why not a neighboring level.** Under Human-in-the-Loop, a trader would have to approve each order before it is sent. That is impossible at the speed of electronic markets and would defeat the purpose of the strategy.
+
+## A1g – Human-out-of-the-Loop: Real-time bidding for online ads
+
+**Scenario.** An online retailer buys display ads through real-time bidding (RTB): every time a user opens a web page, an auction decides which ad is shown. The goal is to reach likely buyers at the lowest cost per sale within the campaign budget. The bidding algorithm decides for each ad impression whether and how much to bid, and places the bid. The campaign manager sets the budget, the target group and brand-safety rules beforehand and reads the reports afterwards.
+
+**Interaction pattern.** The machine decides and acts alone, for every single impression. The whole auction usually takes less than 100 milliseconds (Wang et al., 2017), so no person can take part in a single decision. People set the frame before the campaign, with budget caps, targeting and excluded websites. After the decisions (ex-post), they are informed through daily reports, dashboards on request and alerts when spending looks unusual. These are levels 2a–2c of Janiesch and Ciftci (2026): the machine decides and acts, and notifies the human at its own discretion, on request or at all times.
+
+**Why this level.** In the technical design, deciding and executing are fully automated, and the humans only receive notifications. Control comes from governance rather than from single approvals: campaign rules such as budget caps and blocklists limit what the machine can do, and the reports allow audits. The risk of a single decision is small, because it is worth a fraction of a cent, and errors are capped by the budget and can be corrected for the next day. The goal is efficiency at a volume no human team could handle. The marketing team still stays accountable for the campaign settings and the budget.
+
+**Why not a neighboring level.** Under Human-on-the-Loop, a person would have to be able to veto each bid, which is impossible because the auction ends within milliseconds. Watching in real time would also add cost without lowering a risk that the budget cap already limits.
+
+## References
+
+- European Commission. (2017). Commission Delegated Regulation (EU) 2017/589 (RTS 6, organisational requirements for algorithmic trading). *Official Journal of the European Union, L 87*. http://data.europa.eu/eli/reg_del/2017/589/oj
+- European Parliament & Council of the European Union. (2016). Regulation (EU) 2016/679 (General Data Protection Regulation). *Official Journal of the European Union, L 119*. http://data.europa.eu/eli/reg/2016/679/oj
+- European Parliament & Council of the European Union. (2024). Regulation (EU) 2024/1689 (Artificial Intelligence Act). *Official Journal of the European Union, L 2024/1689*. http://data.europa.eu/eli/reg/2024/1689/oj
+- Janiesch, C., & Ciftci, S. A. (2026). Levels of automation revisited: Standardizing human-machine interaction with process patterns. *Business Process Management Workshops*, 109–126. https://doi.org/10.1007/978-3-032-13426-4_9
+- Parasuraman, R., & Manzey, D. H. (2010). Complacency and bias in human use of automation: An attentional integration. *Human Factors, 52*(3), 381–410. https://doi.org/10.1177/0018720810376055
+- U.S. Securities and Exchange Commission. (2013, October 16). *SEC charges Knight Capital with violations of market access rule* [Press release]. https://www.sec.gov/newsroom/press-releases/2013-222
+- Wang, J., Zhang, W., & Yuan, S. (2017). Display advertising with real-time bidding (RTB) and behavioural targeting. *Foundations and Trends in Information Retrieval, 11*(4–5), 297–435. https://doi.org/10.1561/1500000049
