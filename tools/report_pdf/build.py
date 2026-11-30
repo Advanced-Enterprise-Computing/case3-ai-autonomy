@@ -40,6 +40,7 @@ blockquote { margin: 0.6rem 0 1rem; padding: 0.55rem 0.8rem 0.05rem; border-left
 blockquote ul { margin-bottom: 0.65rem; }
 figure { margin: 1rem 0 1.2rem; text-align: center; }
 figure img { max-width: 100%; max-height: 330px; }
+figure img[src$="_page.svg"], figure img[src$="_wide.svg"] { max-width: none; max-height: none; width: 535px; height: auto; margin-left: -42px; margin-right: -42px; }
 figcaption { font-size: 0.86rem; line-height: 1.35; color: #444; text-align: left; margin-top: 0.45rem; }
 figcaption strong, .tcap strong { color: #4d6f12; font-weight: 500; }
 table { border-collapse: collapse; width: 100%; font-size: 0.8rem; line-height: 1.3; margin: 0.4rem 0 1.1rem; }
